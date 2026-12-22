@@ -85,11 +85,8 @@ public abstract class ServerPlayNetworkHandlerMixin extends ServerCommonPacketLi
     @WrapWithCondition(method = "tickPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;absSnapTo(DDDFF)V"))
     private boolean ccp_allowMovement(ServerPlayer instance, double x, double y, double z, float p, float yaw) {
         if (this.player.containerMenu instanceof AbstractWrapperMenu handler && handler.getBackingGui() instanceof MapGui computerGui) {
-            double l = instance.getX() - this.firstGoodX;
-            double m = instance.getY() - this.firstGoodY;
-            double n = instance.getZ() - this.firstGoodZ;
             this.player.level().getChunkSource().move(this.player);
-            this.player.doCheckFallDamage(l, m, n, player.onGround());
+            this.player.updateFallDistanceAndCheckFallDamageForClientControlledEntity(instance.position().subtract(this.firstGoodX, this.firstGoodY, this.firstGoodZ), player.onGround());
             this.player.setOnGround(player.onGround());
             this.resetPosition();
             return false;

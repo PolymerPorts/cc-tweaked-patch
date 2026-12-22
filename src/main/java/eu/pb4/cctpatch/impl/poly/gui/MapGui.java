@@ -1,7 +1,6 @@
 package eu.pb4.cctpatch.impl.poly.gui;
 
 import com.google.common.base.Predicates;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
@@ -23,8 +22,8 @@ import eu.pb4.polymer.virtualentity.api.elements.*;
 import eu.pb4.sgui.api.gui.HotbarGui;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.NbtOps;
@@ -59,35 +58,29 @@ public class MapGui extends HotbarGui {
     private static final Packet<?> COMMAND_PACKET;
 
     static {
-        var commandNode = new RootCommandNode<SharedSuggestionProvider>();
+        var commandNode = new RootCommandNode<CommandSourceStack>();
 
         commandNode.addChild(
                 new ArgumentCommandNode<>(
                         "command",
-                        StringArgumentType.greedyString(),
+                        StringArgument.greedyString(),
                         null,
                         Predicates.alwaysTrue(),
                         null,
                         null,
                         true,
-                        (ctx, builder) -> null
+                        null
                 )
         );
 
-        COMMAND_PACKET = new ClientboundCommandsPacket(commandNode, new ClientboundCommandsPacket.NodeInspector<SharedSuggestionProvider>() {
-            @Nullable
+        COMMAND_PACKET = new ClientboundCommandsPacket(commandNode, new ClientboundCommandsPacket.NodeInspector<>() {
             @Override
-            public Identifier suggestionId(ArgumentCommandNode<SharedSuggestionProvider, ?> node) {
-                return SuggestionProviders.getName(SuggestionProviders.ASK_SERVER);
-            }
-
-            @Override
-            public boolean isExecutable(CommandNode<SharedSuggestionProvider> node) {
+            public boolean isExecutable(CommandNode<? extends CommandSourceStack> node) {
                 return true;
             }
 
             @Override
-            public boolean isRestricted(CommandNode<SharedSuggestionProvider> node) {
+            public boolean isRestricted(CommandNode<? extends CommandSourceStack> node) {
                 return false;
             }
         });
@@ -261,8 +254,8 @@ public class MapGui extends HotbarGui {
         this.cursorX = this.cursorX + (int) ((xRot > 0.3 ? 6 : xRot < -0.3 ? -6 : 0) * (Math.abs(xRot) - 0.3));
         this.cursorY = this.cursorY + (int) ((yRot > 0.3 ? 6 : yRot < -0.3 ? -6 : 0) * (Math.abs(yRot) - 0.3));
 
-        this.cursorX = Mth.clamp(this.cursorX, 5, this.canvas.getWidth() * 2 - 5);
-        this.cursorY = Mth.clamp(this.cursorY, 5, this.canvas.getHeight() * 2 - 5);
+        this.cursorX = Math.clamp(this.cursorX, 5, this.canvas.getWidth() * 2 - 5);
+        this.cursorY = Math.clamp(this.cursorY, 5, this.canvas.getHeight() * 2 - 5);
 
         if (this.cursor != null) {
             this.cursor.move(this.cursorX + 4, this.cursorY + 4, this.cursor.getRotation());
