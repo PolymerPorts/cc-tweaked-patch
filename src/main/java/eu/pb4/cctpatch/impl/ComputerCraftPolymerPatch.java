@@ -8,16 +8,19 @@ import eu.pb4.cctpatch.impl.poly.font.Fonts;
 import eu.pb4.cctpatch.impl.poly.PolymerSetup;
 import eu.pb4.cctpatch.impl.poly.res.ResourcePackGenerator;
 import eu.pb4.cctpatch.impl.poly.textures.GuiTextures;
+import eu.pb4.cctpatch.impl.util.OptionalClientNetworking;
 import eu.pb4.polymer.core.api.utils.PolymerUtils;
+import eu.pb4.polymer.rsm.api.ModProtocolHackUtils;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.spongepowered.asm.mixin.MixinEnvironment;
 
-public class ComputerCraftPolymerPatch implements ModInitializer {
+public class ComputerCraftPolymerPatch implements ModInitializer, DedicatedServerModInitializer, ClientModInitializer {
 	public static final String MOD_ID = "cc-tweaked-polymer-patch";
     public static final Logger LOGGER = LoggerFactory.getLogger("cc-tweaked-polymer-patch");
 	public static MinecraftServer server;
@@ -43,5 +46,15 @@ public class ComputerCraftPolymerPatch implements ModInitializer {
 		}));
 
 		PolymerSetup.setup();
+	}
+
+	@Override
+	public void onInitializeClient() {
+		onInitializeServer();
+	}
+
+	@Override
+	public void onInitializeServer() {
+		ModProtocolHackUtils.clearRequirement(OptionalClientNetworking.PROTOCOL_ID);
 	}
 }

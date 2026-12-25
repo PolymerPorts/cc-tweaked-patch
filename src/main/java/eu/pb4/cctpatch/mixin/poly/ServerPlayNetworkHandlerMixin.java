@@ -15,6 +15,7 @@ import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -89,7 +90,7 @@ public abstract class ServerPlayNetworkHandlerMixin extends ServerCommonPacketLi
             double m = instance.getY() - this.firstGoodY;
             double n = instance.getZ() - this.firstGoodZ;
             this.player.level().getChunkSource().move(this.player);
-            this.player.doCheckFallDamage(l, m, n, player.onGround());
+            this.player.updateFallDistanceAndCheckFallDamageForClientControlledEntity(new Vec3(l, m, n), player.onGround());
             this.player.setOnGround(player.onGround());
             this.resetPosition();
             return false;
